@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Global Data Hub</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #E8DCC4 0%, #D4C4B0 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #4A4238;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(74, 66, 56, 0.1);
+        }
+
+        h1 {
+            font-size: 2.8em;
+            color: #5C4E42;
+            margin-bottom: 10px;
+            letter-spacing: 3px;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            color: #8B7355;
+            font-style: italic;
+        }
+
+        .search-section {
+            background: rgba(255, 255, 255, 0.7);
+            padding: 35px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(74, 66, 56, 0.1);
+        }
+
+        .search-container {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 16px 20px;
+            font-size: 1.05em;
+            border: 2px solid #C9B9A8;
+            border-radius: 50px;
+            background: #FFF9F0;
+            color: #4A4238;
+            font-family: 'Georgia', serif;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #8B7355;
+            box-shadow: 0 0 0 4px rgba(139, 115, 85, 0.15);
+        }
+
+        .search-btn {
+            padding: 16px 35px;
+            background: linear-gradient(135deg, #A0826D, #8B7355);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.05em;
+            font-weight: 600;
+            font-family: 'Georgia', serif;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(139, 115, 85, 0.3);
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 115, 85, 0.4);
+        }
+
+        .search-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .suggestion-chip {
+            padding: 10px 20px;
+            background: rgba(160, 130, 109, 0.15);
+            border: 2px solid rgba(160, 130, 109, 0.3);
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+            color: #5C4E42;
+            font-family: 'Georgia', serif;
+        }
+
+        .suggestion-chip:hover {
+            background: rgba(160, 130, 109, 0.25);
+            border-color: #8B7355;
+            transform: translateY(-2px);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 20px;
+            display: none;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 45px;
+            height: 45px;
+            border: 4px solid rgba(139, 115, 85, 0.2);
+            border-radius: 50%;
+            border-top-color: #8B7355;
+            animation: spin 1s ease-in-out infinite;
+            margin-bottom: 15px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: rgba(169, 92, 80, 0.9);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .error.active {
+            display: block;
+        }
+
+        .country-header {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            display: none;
+            align-items: center;
+            gap: 25px;
+            box-shadow: 0 4px 20px rgba(74, 66, 56, 0.1);
+        }
+
+        .country-header.active {
+            display: flex;
+        }
+
+        .flag {
+            width: 130px;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .country-title-section h2 {
+            font-size: 2.3em;
+            color: #5C4E42;
+            margin-bottom: 8px;
+        }
+
+        .country-subtitle {
+            font-size: 1.15em;
+            color: #8B7355;
+            font-style: italic;
+        }
+
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .data-card {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(74, 66, 56, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .data-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(74, 66, 56, 0.15);
+        }
+
+        .card-title {
+            font-size: 1.4em;
+            color: #5C4E42;
+            margin-bottom: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 2px solid #D4C4B0;
+            padding-bottom: 12px;
+        }
+
+        .card-icon {
+            font-size: 1.5em;
+        }
+
+        .data-item {
+            margin-bottom: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(212, 196, 176, 0.4);
+        }
+
+        .data-item:last-child {
+            border-bottom: none;
+        }
+
+        .data-label {
+            font-size: 0.9em;
+            color: #8B7355;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+            font-weight: 600;
+            display: block;
+        }
+
+        .data-value {
+            font-size: 1.1em;
+            color: #4A4238;
+            line-height: 1.5;
+        }
+
+        .map-link {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #A0826D, #8B7355);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-size: 0.95em;
+            transition: all 0.3s ease;
+        }
+
+        .map-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(139, 115, 85, 0.4);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 25px;
+            color: #8B7355;
+            font-style: italic;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 15px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .search-container {
+                flex-direction: column;
+            }
+
+            .country-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .data-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌍 The Global Data Hub</h1>
+            <p class="subtitle">Discover Countries Around the World</p>
+        </header>
+
+        <div class="search-section">
+            <div class="search-container">
+                <input type="text" class="search-input" id="countryInput" placeholder="Enter country name (e.g., India, France, Japan)">
+                <button class="search-btn" id="searchBtn">Search</button>
+            </div>
+            <div class="suggestions">
+                <span class="suggestion-chip" onclick="searchCountry('India')">India</span>
+                <span class="suggestion-chip" onclick="searchCountry('United States')">United States</span>
+                <span class="suggestion-chip" onclick="searchCountry('Japan')">Japan</span>
+                <span class="suggestion-chip" onclick="searchCountry('Germany')">Germany</span>
+                <span class="suggestion-chip" onclick="searchCountry('Brazil')">Brazil</span>
+                <span class="suggestion-chip" onclick="searchCountry('France')">France</span>
+            </div>
+        </div>
+
+        <div id="loadingDiv" class="loading">
+            <div class="spinner"></div>
+            <div style="color: #8B7355; font-size: 1.1em;">Fetching country data...</div>
+        </div>
+
+        <div id="errorDiv" class="error"></div>
+
+        <div id="countryHeader" class="country-header">
+            <img id="flag" class="flag" src="" alt="Country Flag">
+            <div class="country-title-section">
+                <h2 id="countryName"></h2>
+                <div class="country-subtitle" id="officialName"></div>
+                <div class="country-subtitle" id="nativeName"></div>
+            </div>
+        </div>
+
+        <div id="dataContainer" class="data-grid"></div>
+    </div>
+
+    <footer>
+        <p style="font-size: 1.1em; margin-bottom: 8px;">Presented by P Sandhya (23AG1A67H6)</p>
+        <p>ACE Engineering College - Department of Data Science</p>
+    </footer>
+
+    <script>
+        const countryInput = document.getElementById('countryInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const loadingDiv = document.getElementById('loadingDiv');
+        const errorDiv = document.getElementById('errorDiv');
+        const dataContainer = document.getElementById('dataContainer');
+        const countryHeader = document.getElementById('countryHeader');
+
+        const API_BASE_URL = 'https://restcountries.com/v3.1';
+        const API_FIELDS = 'name,capital,population,region,subregion,languages,currencies,borders,area,flags,coatOfArms,timezones,continents,landlocked,maps,car,idd,cca2,cca3,altSpellings,tld,demonyms';
+
+        searchBtn.addEventListener('click', handleSearch);
+        countryInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') handleSearch();
+        });
+
+        function handleSearch() {
+            const countryName = countryInput.value.trim();
+            if (countryName) searchCountry(countryName);
+        }
+
+        async function searchCountry(countryName) {
+            countryInput.value = countryName;
+            showLoading();
+            hideError();
+            
+            try {
+                const data = await fetchCountryData(countryName);
+                if (data && data.length > 0) {
+                    displayCountryData(data[0]);
+                } else {
+                    showError(`Country "${countryName}" not found. Please check spelling and try again.`);
+                }
+            } catch (error) {
+                showError(`Error fetching data for "${countryName}". ${error.message}`);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function fetchCountryData(countryName) {
+            const url = `${API_BASE_URL}/name/${encodeURIComponent(countryName)}?fields=${API_FIELDS}`;
+            const response = await fetch(url);
+            
+            if (!response.ok) {
+                throw new Error(response.status === 404 ? 'Country not found' : `API Error: ${response.status}`);
+            }
+            
+            return await response.json();
+        }
+
+        function showLoading() {
+            loadingDiv.classList.add('active');
+            dataContainer.innerHTML = '';
+            countryHeader.classList.remove('active');
+            searchBtn.disabled = true;
+        }
+
+        function hideLoading() {
+            loadingDiv.classList.remove('active');
+            searchBtn.disabled = false;
+        }
+
+        function showError(message) {
+            errorDiv.textContent = message;
+            errorDiv.classList.add('active');
+            dataContainer.innerHTML = '';
+            countryHeader.classList.remove('active');
+        }
+
+        function hideError() {
+            errorDiv.classList.remove('active');
+        }
+
+        function displayCountryData(data) {
+            document.getElementById('flag').src = data.flags.png;
+            document.getElementById('countryName').textContent = data.name.common;
+            document.getElementById('officialName').textContent = data.name.official;
+            
+            const nativeName = data.name.nativeName ? Object.values(data.name.nativeName)[0]?.common : '';
+            document.getElementById('nativeName').textContent = nativeName && nativeName !== data.name.common ? `Native: ${nativeName}` : '';
+            
+            countryHeader.classList.add('active');
+
+            const processedData = processCountryData(data);
+            
+            dataContainer.innerHTML = `
+                <div class="data-card">
+                    <div class="card-title">
+                        <span class="card-icon">👥</span>
+                        Basic Information
+                    </div>
+                    ${createDataItems(processedData.basic)}
+                </div>
+
+                <div class="data-card">
+                    <div class="card-title">
+                        <span class="card-icon">🌎</span>
+                        Geography
+                    </div>
+                    ${createDataItems(processedData.geography)}
+                </div>
+
+                <div class="data-card">
+                    <div class="card-title">
+                        <span class="card-icon">🏛️</span>
+                        Government & Codes
+                    </div>
+                    ${createDataItems(processedData.government)}
+                </div>
+
+                <div class="data-card">
+                    <div class="card-title">
+                        <span class="card-icon">🎭</span>
+                        Culture
+                    </div>
+                    ${createDataItems(processedData.culture)}
+                </div>
+
+                <div class="data-card">
+                    <div class="card-title">
+                        <span class="card-icon">ℹ️</span>
+                        Additional Info
+                    </div>
+                    ${createDataItems(processedData.additional)}
+                </div>
+            `;
+        }
+
+        function processCountryData(data) {
+            const languages = data.languages ? Object.values(data.languages).join(', ') : 'N/A';
+            const currencies = data.currencies ? Object.values(data.currencies).map(c => `${c.name} (${c.symbol || 'N/A'})`).join(', ') : 'N/A';
+            const borders = data.borders ? data.borders.join(', ') : 'No land borders';
+            const timezones = data.timezones ? data.timezones.join(', ') : 'N/A';
+            const capitals = data.capital ? data.capital.join(', ') : 'N/A';
+            const altSpellings = data.altSpellings ? data.altSpellings.slice(0, 5).join(', ') : 'N/A';
+            const topLevelDomains = data.tld ? data.tld.join(', ') : 'N/A';
+            const callingCode = data.idd ? `${data.idd.root}${data.idd.suffixes ? data.idd.suffixes[0] : ''}` : 'N/A';
+            const drivingSide = data.car ? (data.car.side === 'right' ? 'Right side' : 'Left side') : 'N/A';
+            const demonyms = data.demonyms?.eng ? `${data.demonyms.eng.m} (M), ${data.demonyms.eng.f} (F)` : 'N/A';
+
+            return {
+                basic: {
+                    population: data.population ? data.population.toLocaleString() : 'N/A',
+                    capital: capitals,
+                    languages: languages,
+                    currencies: currencies,
+                    timezones: timezones,
+                    callingCode: callingCode
+                },
+                geography: {
+                    area: data.area ? `${data.area.toLocaleString()} km²` : 'N/A',
+                    region: data.region || 'N/A',
+                    subregion: data.subregion || 'N/A',
+                    continent: data.continents ? data.continents.join(', ') : 'N/A',
+                    landlocked: data.landlocked ? 'Yes' : 'No',
+                    borders: borders,
+                    mapLink: data.maps?.googleMaps ? `<a href="${data.maps.googleMaps}" target="_blank" class="map-link">View on Google Maps 🗺️</a>` : 'N/A'
+                },
+                government: {
+                    cca2Code: data.cca2 || 'N/A',
+                    cca3Code: data.cca3 || 'N/A',
+                    topLevelDomain: topLevelDomains
+                },
+                culture: {
+                    demonyms: demonyms,
+                    drivingSide: drivingSide,
+                    alternativeNames: altSpellings
+                },
+                additional: {
+                    coatOfArms: data.coatOfArms?.png ? `<img src="${data.coatOfArms.png}" alt="Coat of Arms" style="max-width: 90px; max-height: 90px; border-radius: 8px;">` : 'Not available'
+                }
+            };
+        }
+
+        function createDataItems(dataObj) {
+            return Object.entries(dataObj).map(([key, value]) => `
+                <div class="data-item">
+                    <span class="data-label">${formatLabel(key)}</span>
+                    <div class="data-value">${value}</div>
+                </div>
+            `).join('');
+        }
+
+        function formatLabel(key) {
+            return key.replace(/([A-Z])/g, ' $1')
+                     .replace(/^./, str => str.toUpperCase())
+                     .replace(/cca2/gi, 'CCA2')
+                     .replace(/cca3/gi, 'CCA3')
+                     .replace(/map link/gi, 'Map');
+        }
+
+        window.addEventListener('load', () => {
+            setTimeout(() => searchCountry('India'), 800);
+        });
+    </script>
+</body>
+</html>
